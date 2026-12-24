@@ -1,0 +1,26 @@
+# Build outputs
+build/
+releases/
+*.apk
+*.idsig
+*.dex
+*.zip
+
+# Signing material
+*.keystore
+*.jks
+
+# Generated icons
+assets/icons/
+flavors/
+res/mipmap-*/
+ic_launcher_512.png
+
+# Local tools and environments
+tools/
+.venv/
+__pycache__/
+
+# Secrets
+.env
+.env.*
