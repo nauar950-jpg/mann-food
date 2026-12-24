@@ -69,7 +69,7 @@ PY
   zipalign -f 4 "$work/unsigned.apk" "$work/aligned.apk"
   apksigner sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android \
     --out "releases/${output}" "$work/aligned.apk"
-  echo "BUILT releases/${output} (${package}, ?app=${role}, mode=${role}, v1.2/3)"
+  echo "BUILT releases/${output} (${package}, ?app=${role}, mode=${role}, v1.3/4)"
 done
 
 echo "BUILD OK: 4 role APKs in releases/"
