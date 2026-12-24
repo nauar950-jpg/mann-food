@@ -38,7 +38,7 @@ FLAVORS=(
 
 for entry in "${FLAVORS[@]}"; do
   IFS='|' read -r flavor app_name package role color output <<< "$entry"
-  url="${BASE_URL}?app=${role}"
+  url="${BASE_URL}?app=${role}#app=${role}"
   work="build/${flavor}"
   rm -rf "$work"
   mkdir -p "$work/classes" "$work/dex" "$work/gen" "$work/src/com/mannfood/app" "$work/res"
@@ -49,7 +49,8 @@ for entry in "${FLAVORS[@]}"; do
 
   sed -e "s|__PACKAGE__|${package}|g" -e "s|__APP_NAME__|${app_name}|g" \
     AndroidManifest.template.xml > "$work/AndroidManifest.xml"
-  sed -e "s|__APP_URL__|${url}|g" -e "s|__APP_NAME__|${app_name}|g" -e "s|__APP_COLOR__|${color}|g" -e "s|__APP_ROLE__|${role}|g" \
+  user_agent="MANNFood/1.4 role=${role}"
+  sed -e "s|__APP_URL__|${url}|g" -e "s|__APP_NAME__|${app_name}|g" -e "s|__APP_COLOR__|${color}|g" -e "s|__APP_ROLE__|${role}|g" -e "s|__APP_USER_AGENT__|${user_agent}|g" \
     src/com/mannfood/app/MainActivity.java > "$work/src/com/mannfood/app/MainActivity.java"
   cp src/com/mannfood/app/FrameUrlValidator.java "$work/src/com/mannfood/app/FrameUrlValidator.java"
 
@@ -69,7 +70,7 @@ PY
   zipalign -f 4 "$work/unsigned.apk" "$work/aligned.apk"
   apksigner sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android \
     --out "releases/${output}" "$work/aligned.apk"
-  echo "BUILT releases/${output} (${package}, ?app=${role}, mode=${role}, v1.3/4)"
+  echo "BUILT releases/${output} (${package}, ?app=${role}#app=${role}, UA=MANNFood/1.4 role=${role}, v1.4/5)"
 done
 
 echo "BUILD OK: 4 role APKs in releases/"

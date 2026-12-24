@@ -35,6 +35,7 @@ public class MainActivity extends Activity {
     private static final String APP_NAME = "__APP_NAME__";
     private static final String APP_COLOR = "__APP_COLOR__";
     private static final String APP_ROLE = "__APP_ROLE__";
+    private static final String APP_USER_AGENT = "__APP_USER_AGENT__";
     private static final String MODE_KEY = "mannfood-app-mode";
     private static final int REQ_FILE = 1001;
     private static final int REQ_LOCATION = 1002;
@@ -60,6 +61,17 @@ public class MainActivity extends Activity {
         setContentView(webView);
 
         WebSettings s = webView.getSettings();
+        // Append a fixed role marker while preserving the device WebView
+        // User-Agent. The share wrapper may drop ?app=<role> before the app
+        // iframe loads, but the iframe inherits this WebView User-Agent, so
+        // the web app can reliably detect its role from navigator.userAgent
+        // (and the server can see it on requests) as "MANNFood/1.4 role=<role>".
+        String originalUserAgent = s.getUserAgentString();
+        if (originalUserAgent == null || originalUserAgent.trim().isEmpty()) {
+            s.setUserAgentString(APP_USER_AGENT);
+        } else if (!originalUserAgent.contains(APP_USER_AGENT)) {
+            s.setUserAgentString(originalUserAgent + " " + APP_USER_AGENT);
+        }
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
@@ -317,7 +329,8 @@ public class MainActivity extends Activity {
                         redirectedToApp = true;
                         String sep = frameUrl.contains("?") ? "&" : "?";
                         String target = frameUrl.contains("app=")
-                                ? frameUrl : frameUrl + sep + "app=" + APP_ROLE;
+                                ? frameUrl
+                                : frameUrl + sep + "app=" + APP_ROLE + "#app=" + APP_ROLE;
                         webView.loadUrl(target);
                     }
                 });
